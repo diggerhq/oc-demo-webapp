@@ -4,6 +4,16 @@ import { createOrder, getOrder, listOrders, orderTotalCents } from "./orders.js"
 const app = express();
 app.use(express.json());
 
+app.use((req, res, next) => {
+  const startedAt = Date.now();
+  res.on("finish", () => {
+    console.log(
+      `${req.method} ${req.originalUrl} ${res.statusCode} ${Date.now() - startedAt}ms`,
+    );
+  });
+  next();
+});
+
 app.post("/orders", (req, res) => {
   const { customerId, items } = req.body ?? {};
   if (typeof customerId !== "string" || !Array.isArray(items) || items.length === 0) {
